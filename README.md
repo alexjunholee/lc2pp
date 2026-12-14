@@ -11,6 +11,7 @@
 </p>
 
 <p>
+  <a href="https://alexjunholee.github.io/lc2pp/"><img src="https://img.shields.io/badge/Project_Page-Live-007288?style=flat-square&labelColor=27272A" alt="Project Page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat-square&labelColor=27272A" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-18181B?style=flat-square&labelColor=27272A" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/PyTorch-2.2%2B-18181B?style=flat-square&labelColor=27272A" alt="PyTorch 2.2+">
@@ -19,6 +20,8 @@
 </p>
 
 <p>
+  <a href="https://alexjunholee.github.io/lc2pp/">Project Page</a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp_demo_video.mp4">HD Video</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
   <a href="#architecture">Architecture</a>
