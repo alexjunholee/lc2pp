@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="LC2++: Geometry-Grounded Metric Localization via Cross-Modal Dense Matching. Full-database bidirectional camera-LiDAR 6-DoF localization and selective geometric verification from range-only single-scan projections.">
+  <meta name="keywords" content="LC2++, Cross-Modal Localization, Camera-LiDAR Localization, Place Recognition, Dense Matching, P3P-RANSAC, Geometric Verification, DINOv3, LoRA, IEEE T-RO">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LC2++: Geometry-Grounded Metric Localization via Cross-Modal Dense Matching</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false});"></script>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-body" style="padding-bottom: 1.0rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <div class="preprint-status">IEEE Transactions on Robotics (Preprint) &middot; Open-Source Code &amp; Weights</div>
+          <h1 class="title is-1 publication-title">LC<sup>2</sup>++: Geometry-Grounded Metric Localization<br class="is-hidden-mobile"> via Cross-Modal Dense Matching</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="mailto:alexlee@sookmyung.ac.kr">Alex Junho Lee</a><sup>*,1</sup>,&nbsp;</span>
+            <span class="author-block"><a href="https://github.com/LimHyungTae" target="_blank" rel="noopener">Hyungtae Lim</a><sup>2</sup>,&nbsp;</span>
+            <span class="author-block">Hyeonwoo Yu<sup>3</sup></span>
+          </div>
+          <div class="is-size-6 publication-authors" style="color: #4b5563; margin-top: 0.25rem;">
+            <span class="author-block"><sup>1</sup>Sookmyung Women&rsquo;s University &nbsp;&middot;&nbsp; <sup>2</sup>MIT LIDS &nbsp;&middot;&nbsp; <sup>3</sup>Sungkyunkwan University</span>
+          </div>
+
+          <div class="publication-links">
+            <span class="link-block">
+              <a href="./static/pdfs/paper.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Preprint (16p)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/alexjunholee/lc2pp" target="_blank" rel="noopener" class="external-link button is-normal is-dark">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (MIT)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/alexjunholee/lc2pp/releases/tag/v1.0.0" target="_blank" rel="noopener" class="external-link button is-normal is-outline">
+                <span class="icon"><i class="fas fa-cubes"></i></span>
+                <span>LoRA Weights</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp_demo_video.mp4" target="_blank" rel="noopener" class="external-link button is-normal is-outline">
+                <span class="icon"><i class="fas fa-film"></i></span>
+                <span>HD Video</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#BibTeX" class="external-link button is-normal is-outline">
+                <span class="icon"><i class="fas fa-quote-right"></i></span>
+                <span>BibTeX</span>
+              </a>
+            </span>
+          </div>
+
+          <nav class="toc-inline" aria-label="Jump to sections">
+            <a href="#live-demos">Live Demos</a>
+            <a href="#threshold-lab">1. Threshold Curve</a>
+            <a href="#stage-lab">2. Stage Breakdown</a>
+            <a href="#qualitative">3. Visual &amp; SLAM</a>
+            <a href="#scope">4. When to Use</a>
+            <a href="#code">Code &amp; Weights</a>
+            <a href="#BibTeX">BibTeX</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teaser + 3-Pillar Overview + Pipeline -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="./static/images/fig_generality.png"
+           class="teaser-img"
+           style="max-width: 560px;"
+           alt="Four query-to-database pairings supported by LC2++: L-to-L, C-to-L, L-to-C, and C-to-C" />
+      <p class="has-text-centered teaser-caption">
+        <strong>LC<sup>2</sup>++</strong> extends <a href="https://github.com/alexjunholee/LC2_crossmatching" target="_blank" rel="noopener" style="color:#007288;">(LC)<sup>2</sup> (RA-L 2023)</a> from cross-modal place recognition to <strong>full-database, bidirectional 6-DoF metric localization with selective verification</strong>. Using <strong>range-only</strong> single-scan LiDAR projections (no intensity calibration or textured 3D maps), a camera or LiDAR query with zero pose prior is converted into a verified map-frame 6-DoF pose or an explicit rejection.
+      </p>
+
+      <div class="columns is-centered" style="margin-top: 1.15rem;">
+        <div class="column is-four-fifths">
+          <div class="pillar-strip">
+            <div class="pillar-item">
+              <div class="pillar-title">Range-Only &amp; Bidirectional</div>
+              <div class="pillar-desc">Single observation-time LiDAR scans (15 px EDT fill) supply image-plane disparity and metric 3D depth. Direction-aware 2D&ndash;3D lifting supports both <code>C&rarr;L</code> and <code>L&rarr;C</code> without database-side depth in <code>L&rarr;C</code>.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Rerank &amp; Selective Return</div>
+              <div class="pillar-desc">DINOv3 ViT-B/16 (<code>VLAD-tm</code> zero-shot or 19 MB depth LoRA) retrieves Top-$K$ candidates; MINIMA-RoMa + P3P-RANSAC selects by $\arg\max \eta$, and $s = \rho r^{\mathrm{hi}} \ge 0.20$ refuses weak geometry.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Multi-Domain Verification</div>
+              <div class="pillar-desc">Evaluated on <em>KITTI-360</em> (5 drives), <em>VIVID++</em> (4 cross-session routes), <em>Boreas</em> (4 seasons vs. 1 winter map), and KISS-ICP pose-graph optimization &mdash; with full code and 8 LoRA adapters released.</div>
+            </div>
+          </div>
+
+          <figure class="paper-fig">
+            <img src="./static/images/fig_pipeline.png" alt="LC2++ two-stage pipeline: DINOv3 global retrieval followed by MINIMA-RoMa dense matching, direction-aware P3P-RANSAC, and geometric verification">
+            <figcaption>
+              <strong>Two-stage localization contract.</strong> <em>(a) Full-database retrieval:</em> projected LiDAR disparity and RGB queries share a DINOv3 ViT-B/16 backbone (frozen <code>VLAD-tm</code> or optional 19 MB depth-branch LoRA) to surface Top-$K{=}10$ candidates in <code>&lt;10 ms</code>. <em>(b) Geometric verification:</em> MINIMA-RoMa computes dense correspondences; the depth-bearing frame lifts 3D points for P3P-RANSAC (<code>5 px</code> threshold). Maximum inlier count $\eta$ selects the best candidate, and $s = \rho r^{\mathrm{hi}} \ge 0.20$ decides whether to return the map-frame pose $\hat{\mathbf{T}}_{w\leftarrow q}$ or reject the query.
+            </figcaption>
+          </figure>
+          <details class="subtle-note">
+            <summary>Exact single-scan rendering &amp; runtime contract (Secs. IV &amp; V-F)</summary>
+            <p>
+              Every benchmark renders both retrieval disparity (<code>224&times;224</code> bilinear) and full-resolution metric depth from a single observation-time LiDAR scan (<code>0.5&ndash;80 m</code> range, <code>15 px</code> nearest-neighbor EDT fill; P3P uses depth <code>0.1&ndash;30 m</code>). On an RTX 4070 Ti Super, descriptor search takes <code>&lt;10 ms</code>, while per-candidate MINIMA-RoMa GPU matching takes <code>0.54 s</code> and single-core CPU P3P-RANSAC takes <code>1.45 s</code> (<code>~20 s</code> sequential at $K{=}10$, or <strong><code>~7 s</code></strong> with 10 parallel CPU PnP workers alongside GPU matching).
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Cross-Modal Localization Demos (4-Tab Video Showcase) -->
+<section class="section is-compact is-tinted" id="live-demos">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <div class="section-head-row">
+          <div>
+            <h2 class="title section-q">Live Cross-Modal Localization Demos</h2>
+            <p class="section-tldr" style="margin-bottom: 0 !important;">
+              Real full-database trajectories replayed directly from our unified evaluation outputs (<code>protocol_20261017_s020</code>): live dense P3P-RANSAC inlier correspondences, BEV map poses, Top-10 candidate selection, and selective acceptance at $\tau = 0.20$.
+            </p>
+          </div>
+          <span id="live-demo-badge" class="wt-badge">16:9 Real Drive &middot; 22 Frames</span>
+        </div>
+
+        <div class="showcase-card">
+          <div class="live-tab-bar is-4" role="tablist" aria-label="Select live localization scenario">
+            <button type="button" class="live-tab is-active" data-live-demo="kitti">
+              <span class="live-tab-title">KITTI-360 Urban</span>
+              <span class="live-tab-sub">Seq. 0009 &middot; C&rarr;L</span>
+            </button>
+            <button type="button" class="live-tab" data-live-demo="vivid">
+              <span class="live-tab-title">VIVID++ X-Session</span>
+              <span class="live-tab-sub">val1&rarr;day1 &middot; L&rarr;C</span>
+            </button>
+            <button type="button" class="live-tab" data-live-demo="spring">
+              <span class="live-tab-title">Boreas Spring</span>
+              <span class="live-tab-sub">Nov Map &rarr; Apr &middot; C&rarr;L</span>
+            </button>
+            <button type="button" class="live-tab" data-live-demo="winter">
+              <span class="live-tab-title">Boreas Snowstorm</span>
+              <span class="live-tab-sub">Safe Rejection (&tau;=0.20)</span>
+            </button>
+          </div>
+
+          <div class="live-video-shell">
+            <video id="live-demo-video" autoplay muted loop playsinline controls preload="metadata" poster="./static/images/posters/kitti360_c2l.jpg">
+              <source src="./static/videos/kitti360_c2l.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div id="live-demo-stats" class="stat-strip" style="margin-top: 0.95rem; margin-bottom: 0.7rem;">
+            <div class="stat-item">
+              <div class="stat-num">100.0% P</div>
+              <div class="stat-label">6-DoF pose precision <code>(5 m, 10°)</code> on 263 returned queries of Seq. <code>0009</code> at <code>s &ge; 0.20</code>.</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">0.177 m / 0.59°</div>
+              <div class="stat-label">Mean translation and rotation error across accepted C&rarr;L poses on Seq. <code>0009</code> (<code>0.219 m</code> on <code>0000</code>).</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">+13.0 pp PnP</div>
+              <div class="stat-label">PnP candidate selection lifts Acc@1@5 m from <strong>54.2%</strong> to <strong>67.2%</strong> (and <strong>39.6% &rarr; 66.4%</strong> on <code>0000</code>).</div>
+            </div>
+          </div>
+
+          <p id="live-demo-caption" class="demo-caption" style="margin-bottom: 0.35rem !important;">
+            <strong>KITTI-360 Seq. <code>0009</code> (Camera &rarr; LiDAR, LoRA):</strong> Driving through urban Karlsruhe with single rectified RGB queries against a full-sequence range-only single-scan LiDAR map (15 px EDT fill). Stage-2 MINIMA-RoMa + P3P-RANSAC routinely rescues Rank-2&ndash;10 retrieval errors to sub-20 cm accuracy while refusing ambiguous frames below <code>s = 0.20</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Interactive Lab 1: Verification Threshold Operating Curve -->
+<section class="section is-compact" id="threshold-lab">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">1. Selective verification: precision vs. coverage trade-off</h2>
+        <p class="section-tldr">
+          In global localization and SLAM loop closure, a single false positive is far more damaging than refusing an uncertain query. Thresholding the normalized geometric score $s = \rho r^{\mathrm{hi}}$ cleanly separates true correspondences from false-positive matches, driving returned-pose precision near 100% across urban and campus routes.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-item">
+            <div class="stat-num">99.5&ndash;100%</div>
+            <div class="stat-label">C&rarr;L 6-DoF precision <code>(5 m, 10°)</code> on <em>KITTI-360</em> <code>0000</code> &amp; <code>0009</code> at $s_{\min}{=}0.20$ (<code>0.177&ndash;0.219 m</code> mean RTE).</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">99.3&ndash;100%</div>
+            <div class="stat-label">L&rarr;C 6-DoF precision on <code>0000</code> (143/144, <code>0.157 m</code>) and <code>0009</code> (241/241, <code>0.163 m</code>) via query-side LiDAR lifting.</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">98.6&ndash;98.7%</div>
+            <div class="stat-label">Cross-session <em>VIVID++</em> campus precision at $s_{\min}{=}0.30$ (69&ndash;77 returned C&rarr;L poses across separate sessions).</div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Drag $s_{\min}$ across $[0.00, 0.40]$ and toggle LoRA vs. Zero-shot (Table III exact C&rarr;L data):</strong> watch 6-DoF pose precision $P$ (teal) climb toward 100% while recall $R_v$ (slate) and returned count $\#$ contract.
+          </p>
+          <div class="demo-controls" style="margin-top: 0; margin-bottom: 0.8rem;">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0; flex-shrink: 0;">
+              <button type="button" class="button is-dark" data-thresh-mode="lora">LC2++ w/ LoRA</button>
+              <button type="button" class="button is-light" data-thresh-mode="zs">Zero-shot (VLAD-tm)</button>
+            </div>
+            <label class="demo-slider-group">
+              <span>Threshold $s_{\min}$</span>
+              <input id="thresh-slider" type="range" min="0" max="4" step="1" value="2">
+              <strong id="thresh-val" style="min-width: 2.4rem; font-family: 'JetBrains Mono', monospace;">0.20</strong>
+            </label>
+          </div>
+          <div id="thresh-bars"></div>
+          <div class="lb-legend">
+            <span><span class="lb-dot" style="background:#007288;"></span>6-DoF Precision $P$ within <code>(5 m, 10°)</code></span>
+            <span><span class="lb-dot" style="background:#64748b;"></span>Verified Recall $R_v$ over $N_v$ queries</span>
+          </div>
+          <div id="thresh-readout" class="demo-readout"></div>
+        </div>
+
+        <figure class="paper-fig">
+          <img src="./static/images/fig_inlier_dist.png" style="max-width: 720px;" alt="Distribution of PnP inlier ratios for correct vs. false-positive candidate hypotheses">
+          <figcaption>
+            <strong>Why thresholding works.</strong> Correct candidate hypotheses form a well-separated upper mode in PnP inlier support, whereas false-positive mismatches concentrate near zero, providing a principled separation boundary around $s_{\min} = 0.20$.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Interactive Lab 2: Stage Breakdown & Benchmark Tables -->
+<section class="section is-compact" id="stage-lab">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">2. How Stage-2 PnP reranking &amp; verification lift every dataset</h2>
+        <p class="section-tldr">
+          Global retrieval alone struggles under cross-modal appearance gaps and cross-session shifts. Because P3P-RANSAC evaluates all Top-$K{=}10$ candidates by geometric inlier count $\eta$, nearby keyframes ranked #2&ndash;#10 are routinely rescued before acceptance thresholding removes remaining mismatches.
+        </p>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Toggle direction (<code>C&rarr;L</code> vs. <code>L&rarr;C</code>) and adaptation (<code>LoRA</code> vs. <code>Zero-shot</code>)</strong> to inspect exact Tables II &amp; V progressions across all 13 sequences (<em>KITTI-360</em>, <em>VIVID++</em>, and <em>Boreas</em>).
+          </p>
+          <div class="demo-controls" style="margin-top: 0; margin-bottom: 0.75rem; justify-content: flex-start; gap: 0.9rem;">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0;">
+              <button type="button" class="button is-dark" data-stage-dir="c2l">C &rarr; L</button>
+              <button type="button" class="button is-light" data-stage-dir="l2c">L &rarr; C</button>
+            </div>
+            <div class="buttons has-addons is-small" style="margin-bottom: 0;">
+              <button type="button" class="button is-dark" data-stage-mode="lora">w/ LoRA (19 MB)</button>
+              <button type="button" class="button is-light" data-stage-mode="zs">Zero-shot (VLAD-tm)</button>
+            </div>
+          </div>
+          <div id="stage-bars"></div>
+          <div class="lb-legend">
+            <span><span class="lb-dot" style="background:#94a3b8;"></span>Retr. Acc@1@5 m (all queries)</span>
+            <span><span class="lb-dot" style="background:#0284c7;"></span>+PnP Selection Acc@1@5 m (all queries)</span>
+            <span><span class="lb-dot" style="background:#007288;"></span>+Verif. Precision &lt;5 m kf (returned at $s \ge 0.20$)</span>
+          </div>
+          <div id="stage-readout" class="demo-readout"></div>
+        </div>
+
+        <div style="overflow-x: auto; margin-top: 0.75rem;">
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th>Benchmark &amp; Protocol</th>
+                <th>Direction</th>
+                <th>Retr. @5 m</th>
+                <th>+PnP @5 m</th>
+                <th>+Verif. (&lt;5 m kf)</th>
+                <th>6-DoF (5 m, 10°)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><em>KITTI-360</em> <code>0000</code> (LoRA, 422 q)</td>
+                <td><code>C&rarr;L</code></td>
+                <td>39.6%</td>
+                <td>66.4%</td>
+                <td><strong>99.0%</strong></td>
+                <td><strong>99.5%</strong> (0.219 m / 1.44°)</td>
+              </tr>
+              <tr>
+                <td><em>KITTI-360</em> <code>0009</code> (LoRA, 530 q)</td>
+                <td><code>C&rarr;L</code></td>
+                <td>54.2%</td>
+                <td>67.2%</td>
+                <td><strong>98.9%</strong></td>
+                <td><strong>100.0%</strong> (0.177 m / 0.59°)</td>
+              </tr>
+              <tr>
+                <td><em>KITTI-360</em> <code>0009</code> (LoRA, 530 q)</td>
+                <td><code>L&rarr;C</code></td>
+                <td>43.0%</td>
+                <td>61.1%</td>
+                <td><strong>99.6%</strong></td>
+                <td><strong>100.0%</strong> (0.163 m / 0.52°)</td>
+              </tr>
+              <tr>
+                <td><em>VIVID++</em> <code>campus_day2</code> (x-session, 200 q)</td>
+                <td><code>C&rarr;L</code></td>
+                <td>65.0%</td>
+                <td>73.0%</td>
+                <td><strong>92.2%</strong></td>
+                <td><strong>87.0%</strong> (98.7% @ 0.30)</td>
+              </tr>
+              <tr>
+                <td><em>VIVID++</em> <code>campus_val1</code> (x-session, 200 q)</td>
+                <td><code>L&rarr;C</code></td>
+                <td>57.5%</td>
+                <td>79.5%</td>
+                <td><strong>90.6%</strong></td>
+                <td>95.0% @ &lt;25 m kf</td>
+              </tr>
+              <tr>
+                <td><em>Boreas</em> 4-Season (Nov map, 8 pairs)</td>
+                <td><code>C&harr;L</code></td>
+                <td>3.5&ndash;30.0%</td>
+                <td>10.0&ndash;50.0%</td>
+                <td><strong>79.3&ndash;100%</strong> (234 ret.)</td>
+                <td><strong>88.9&ndash;100%</strong> (93.1&ndash;97.1% C&rarr;L)</td>
+              </tr>
+              <tr>
+                <td><em>Boreas</em> Zero-Shot (Nov map, 8 pairs)</td>
+                <td><code>C&harr;L</code></td>
+                <td>0.0&ndash;2.5%</td>
+                <td>1.5&ndash;11.0%</td>
+                <td>81.8&ndash;100% (32 ret.)</td>
+                <td><strong>100.0%</strong> (all 32/32 poses)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="subtle-note">
+          <summary>Notes on few-shot LoRA, Top-$K$ sweep, and depth-fill ablations (Sec. V-E)</summary>
+          <p>
+            <strong>Few-shot adaptation (KITTI-360 <code>0000</code> C&rarr;L):</strong> 500 paired frames (&lt;1/3 of the 1,685-pair adaptation block) already recover <strong>54%</strong> of full-training Acc@1@25 m (29.1% vs. 53.6%).
+            <strong>Candidate budget $K$:</strong> raising zero-shot $K$ from 10 to 50 doubles verified returns on <code>0000</code> (71 &rarr; 143, 141 within <code>(5 m, 10°)</code>) without training data, at 5&times; query-time matching cost.
+            <strong>Depth EDT fill:</strong> without filling ($r_{\mathrm{fill}}{=}0$), only 4.8% of pixels hold valid single-scan depth; $r_{\mathrm{fill}}{=}15\text{ px}$ balances dense matcher support against boundary blur.
+          </p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Qualitative Showcase & Downstream PGO SLAM -->
+<section class="section is-compact" id="qualitative">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">3. Cross-domain matches &amp; downstream SLAM verification</h2>
+        <p class="section-tldr">
+          Qualitative correspondences across urban driving, cross-session bidirectional L&rarr;C, rainy cross-season driving, and heavy snowfall show both where dense geometry locks on and where selective rejection prevents drift-inducing false loops in pose-graph optimization.
+        </p>
+
+        <figure class="paper-fig">
+          <img src="./static/images/fig_showcase_gallery.png" style="border-radius: 6px;" alt="Four real cross-modal localization cases: KITTI-360 C-to-L, VIVID++ L-to-C, Boreas Spring cross-season, and Boreas Winter safe rejection">
+          <figcaption>
+            <strong>Four operating regimes from real evaluation runs.</strong> (01) KITTI-360 <code>0009</code> C&rarr;L rescues Rank #5&rarr;#1 to <code>0.22 m / 0.90°</code>; (02) VIVID++ L&rarr;C lifts query-side LiDAR against a separate-session RGB map (<code>0.43 m / 0.96°</code>); (03) Boreas Spring matches through raindrops across a 5-month gap (<code>0.29 m / 1.14°</code>); (04) Boreas Winter snowstorm refuses degraded geometry (<code>s = 0.11 &lt; 0.20</code>).
+          </figcaption>
+        </figure>
+
+        <figure class="paper-fig" style="margin-top: 1.8rem;">
+          <img src="./static/images/fig_pgo_traj.png" alt="Pose-graph optimization trajectory under KISS-ICP odometry with raw vs. verified LC2++ loop constraints">
+          <figcaption>
+            <strong>Downstream pose-graph optimization (KISS-ICP odometry on KITTI-360 <code>0000</code>).</strong> Injecting all 422 unverified top-1 zero-shot candidates severely corrupts the trajectory (<code>163.83 m</code> ATE), whereas applying LC<sup>2</sup>++ geometric verification filters false loop constraints and aligns the trajectory closely to ground truth.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Practical Deployment Guide & Operating Scope -->
+<section class="section is-compact" id="scope">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">4. When to use LC<sup>2</sup>++ &amp; operating settings</h2>
+        <p class="section-tldr">
+          Designed for robotics practitioners deciding whether LC<sup>2</sup>++ fits their platform, map representation, and latency budget. Full integration notes for custom robots are provided in <a href="https://github.com/alexjunholee/lc2pp/blob/main/docs/CUSTOM_ROBOT.md" target="_blank" rel="noopener" style="color:#007288;"><code>docs/CUSTOM_ROBOT.md</code></a>.
+        </p>
+
+        <div class="scope-grid" style="margin-top: 0.6rem;">
+          <div>
+            <h3>Where LC<sup>2</sup>++ applies</h3>
+            <ul>
+              <li>GPS-denied global 6-DoF relocalization and kidnapped-robot recovery with zero initial pose prior.</li>
+              <li><strong>Range-only LiDAR maps</strong> (no cross-sensor intensity normalization or RGB-colored point clouds).</li>
+              <li>Heterogeneous fleets: camera queries in LiDAR maps (<code>C&rarr;L</code>) or LiDAR queries in RGB maps (<code>L&rarr;C</code>).</li>
+              <li>Safety-critical SLAM loop closure where refusing uncertain queries beats risking false loop constraints.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Operating boundaries</h3>
+            <ul>
+              <li><strong>Heavy snowfall / precipitation:</strong> airborne snow corrupts query LiDAR projections (hitting <code>L&rarr;C</code> hardest); verification rejects uncertain queries cleanly at lower recall.</li>
+              <li><strong>Calibration required:</strong> needs calibrated camera intrinsics $K$ and rigid extrinsic $T_{\mathrm{cam}\leftarrow\mathrm{lidar}}$.</li>
+              <li><strong>Top-$K$ recall ceiling:</strong> visually aliased cross-session urban routes benefit strongly from 19 MB route LoRA.</li>
+              <li><strong>Periodic relocalization latency:</strong> <code>&lt;10 ms</code> retrieval, <code>~7 s</code> for $K{=}10$ with 10 CPU PnP workers (not 30 Hz odometry).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; margin-top: 1.2rem;">
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th>Deployment Profile</th>
+                <th>Retrieval</th>
+                <th>Top-$K$</th>
+                <th>Threshold $\tau$</th>
+                <th>Fill $r_{\mathrm{fill}}$</th>
+                <th>Recommended Use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Zero-training out-of-the-box</td>
+                <td>Frozen DINOv3 + <code>VLAD-tm</code></td>
+                <td>10</td>
+                <td>0.20</td>
+                <td>15 px</td>
+                <td>No target training pairs; high precision on returned poses</td>
+              </tr>
+              <tr>
+                <td>Best accuracy (map has RGB+LiDAR)</td>
+                <td><strong>Depth-branch LoRA</strong> (19 MB)</td>
+                <td>10</td>
+                <td>0.20</td>
+                <td>15 px</td>
+                <td>~6 min on A100; 500 pairs recover 54% of full gain</td>
+              </tr>
+              <tr>
+                <td>Strict SLAM PGO loop closure</td>
+                <td>LoRA or <code>VLAD-tm</code></td>
+                <td>10</td>
+                <td>0.25&ndash;0.30</td>
+                <td>15 px</td>
+                <td>Maximum selectivity before pose-graph optimization</td>
+              </tr>
+              <tr>
+                <td>High recall + robust backend (GNC)</td>
+                <td>LoRA</td>
+                <td>10&ndash;20</td>
+                <td>0.10&ndash;0.15</td>
+                <td>15 px</td>
+                <td>Higher coverage when downstream solver handles outliers</td>
+              </tr>
+              <tr>
+                <td>Sparser 16&ndash;32 beam LiDAR</td>
+                <td>LoRA recommended</td>
+                <td>10</td>
+                <td>0.20</td>
+                <td>20&ndash;25 px</td>
+                <td>Bridges wider vertical ring gaps cleanly</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Code, Pretrained Weights & BibTeX -->
+<section class="section is-compact code-section" id="code">
+  <div class="container is-max-desktop content">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">Code, Pretrained Weights &amp; Citation</h2>
+        <p style="font-size: 0.92rem; color: #4b5563; margin-bottom: 0.9rem;">
+          All first-party code is released under the <strong>MIT License</strong> at <a href="https://github.com/alexjunholee/lc2pp" target="_blank" rel="noopener" style="color: #007288; font-weight: 500;">github.com/alexjunholee/lc2pp</a>, including a 2-minute standalone single-query CPU/CUDA demo (<code>demo/</code>), the full training &amp; benchmark harness (<code>lc2rerun/</code>), 121 pure-CPU unit tests, and <strong>all 8 pretrained LoRA adapters</strong> (18.9 MB each) plus GPS-free VIVID++ cross-session GT metadata in <a href="https://github.com/alexjunholee/lc2pp/releases/tag/v1.0.0" target="_blank" rel="noopener" style="color: #007288; font-weight: 500;">Release v1.0.0</a>.
+        </p>
+
+<pre><code>git clone https://github.com/alexjunholee/lc2pp.git &amp;&amp; cd lc2pp
+pip install -e ".[dev]"
+CUDA_VISIBLE_DEVICES= python3 -m pytest -q tests/   # 121 unit tests, no datasets needed
+bash scripts/download_lora_weights.sh               # 8 LoRA adapters + VIVID++ GT v3 (SHA-256 verified)</code></pre>
+
+        <div id="BibTeX" style="margin-top: 1.5rem;">
+          <div class="bibtex-header">
+            <h3 class="title is-5" style="margin-bottom: 0; color: #111827;">BibTeX</h3>
+            <button id="copy-bibtex-btn" type="button" class="button is-small is-light">
+              <span class="icon is-small"><i class="fas fa-copy"></i></span>
+              <span>Copy Both</span>
+            </button>
+          </div>
+          <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 0.65rem;">
+            If you use LC<sup>2</sup>++ or its predecessor (<a href="https://github.com/alexjunholee/LC2_crossmatching" target="_blank" rel="noopener" style="color: #007288; font-weight: 500;">(LC)<sup>2</sup>, RA-L 2023</a>) in your research, please cite:
+          </p>
+          <pre><code id="bibtex-code">@article{lee2026lc2pp,
+  author  = {Lee, Alex Junho and Lim, Hyungtae and Yu, Hyeonwoo},
+  title   = {{LC2++}: Geometry-Grounded Metric Localization via Cross-Modal Dense Matching},
+  journal = {IEEE Transactions on Robotics (T-RO)},
+  year    = {2026},
+  note    = {Preprint / Under Review}
+}
+
+@article{lee2023lc2,
+  author  = {Lee, Alex Junho and Song, Seungwon and Lim, Hyungtae and Lee, Woojoo and Myung, Hyun},
+  title   = {{(LC)$^{2}$}: {LiDAR}-Camera Loop Constraints for Cross-Modal Place Recognition},
+  journal = {IEEE Robotics and Automation Letters},
+  volume  = {8},
+  number  = {6},
+  pages   = {3589--3596},
+  year    = {2023}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="./static/pdfs/paper.pdf" target="_blank" rel="noopener" aria-label="Preprint PDF">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/alexjunholee/lc2pp" target="_blank" rel="noopener" aria-label="GitHub Repository">
+        <i class="fab fa-github"></i>
+      </a>
+      <a class="icon-link" href="mailto:alexlee@sookmyung.ac.kr" aria-label="Email">
+        <i class="fas fa-envelope"></i>
+      </a>
+    </div>
+    <div class="has-text-centered">
+      <p class="ieee-notice">
+        Preprint manuscript prepared for submission to IEEE Transactions on Robotics. Copyright may be transferred upon acceptance, after which this version may no longer be accessible.
+      </p>
+      <p style="font-size: 0.78rem; color: #9ca3af;">
+        LC<sup>2</sup>++ Project Page &middot; MIT License (code) &middot; Built with clean Swiss editorial typography and interactive benchmark explorers.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script src="./static/js/demos.js"></script>
+</body>
+</html>
