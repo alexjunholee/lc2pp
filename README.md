@@ -58,14 +58,14 @@ This repository is built not only to reproduce our IEEE T-RO paper, but also to 
 - **Severe snowfall / dense airborne precipitation (e.g., Boreas Winter snowstorm):** Airborne snowflakes corrupt LiDAR depth projections directly. In **L→C**, query-side snow clutter degrades both retrieval and 3D lifting (`3.5%` retrieval, `4` returned poses vs. `22–54` in spring–fall), while **C→L** holds up better against a clean reference LiDAR map. LC2++ handles this honestly by **rejecting** uncertain frames (`s < 0.20`) rather than emitting bad poses.
 - **Requires calibrated intrinsics and camera–LiDAR extrinsics:** Camera intrinsics $K$ and rigid extrinsic $T_{\text{cam}\leftarrow\text{lidar}}$ must be known; large calibration errors reduce P3P inlier support.
 - **Bounded by Top-$K$ candidate availability:** Stage 2 can only verify candidates retrieved in Top-$K$. On perceptually aliased cross-session urban corridors (e.g., VIVID++ `city_val2`), zero-shot retrieval struggles and route-adapted LoRA (or larger $K$) is strongly recommended.
-- **Latency profile (relocalization / loop closure, not 30 Hz odometry):** DINOv3 retrieval runs in ~3–6 ms/frame, whereas MINIMA-RoMa dense matching + P3P-RANSAC takes ~0.2 s per candidate (~2.0 s per query at `K=10` on an RTX 4070 Ti Super). Use LC2++ for global initialization, kidnapped-robot recovery, and asynchronous loop closure rather than frame-rate tracking.
+- **Latency profile (periodic relocalization / loop closure, not frame-rate odometry):** On an RTX 4070 Ti Super, cosine-similarity retrieval takes `< 10 ms`, while per-candidate MINIMA-RoMa GPU matching takes `0.54 s` and single-core CPU P3P-RANSAC takes `1.45 s` (~20 s sequentially at `K=10`, reduced to **~7 s** with 10 parallel CPU PnP workers alongside GPU matching). Use LC2++ for global initialization, kidnapped-robot recovery, and asynchronous loop-closure verification rather than frame-rate tracking.
 
 ### Recommended Operating Settings
 
 | Scenario | Retrieval Mode | Top-$K$ | Acceptance Threshold $\tau$ | Depth Fill $r_{\text{fill}}$ | Notes |
 |---|---|---|---|---|---|
 | **Zero-training deployment** | Frozen DINOv3 + **VLAD-tm** | `10` | `0.20` | `15 px` | No training pairs required; strong precision on returned poses |
-| **Best accuracy (map has synced RGB+LiDAR)** | **Depth-branch LoRA** (19 MB, 30 ep) | `10` | `0.20` | `15 px` | ~5–12 min on 1 GPU; 50–500 pairs already recover >50% of full gain |
+| **Best accuracy (map has synced RGB+LiDAR)** | **Depth-branch LoRA** (19 MB, 30 ep) | `10` | `0.20` | `15 px` | ~6 min on A100 (1,997 Boreas pairs); 500 pairs already recover 54% of full KITTI-360 0000 Acc@1@25m |
 | **Zero-false-positive SLAM PGO priors** | LoRA or VLAD-tm | `10` | `0.25 – 0.30` | `15 px` | Stricter selectivity; near-100% pose precision |
 | **High-recall + robust backend (GNC/PCM)** | LoRA | `10 – 20` | `0.10 – 0.15` | `15 px` | Higher coverage when downstream solver handles residual outliers |
 | **Sparser 16–32 beam LiDAR** | LoRA recommended | `10` | `0.20` | `20 – 25 px` | Bridges wider vertical ring gaps (see [`docs/CUSTOM_ROBOT.md`](docs/CUSTOM_ROBOT.md)) |

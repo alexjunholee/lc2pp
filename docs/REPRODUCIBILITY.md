@@ -131,8 +131,8 @@ Overlays in `configs/ablations/` reproduce the paper's sensitivity studies on to
 
 ## 5. Hardware & Runtime Reference
 
-- **Measured on RTX 4070 Ti Super (16 GB VRAM) / A100 (40 GB):**
-  - Retrieval descriptor extraction: ~3–6 ms / frame (DINOv3 ViT-B/16)
-  - LoRA training: ~5–12 min per sequence (30 epochs, batch size 32)
-  - Dense matching (MINIMA-RoMa) + P3P-RANSAC: ~180–250 ms / candidate pair (`K=10` takes ~2.0–2.5 s / query)
+- **Measured on RTX 4070 Ti Super (16 GB VRAM) / A100 (40 GB) (see Paper Section V-F):**
+  - Global cosine-similarity search over precomputed descriptors: `< 10 ms` per query
+  - LoRA training: ~6 min on an A100 GPU for Boreas (`1,997` paired observations, 30 epochs, batch size 32)
+  - Per-candidate geometric verification: `0.54 s` MINIMA-RoMa (GPU) + `1.45 s` P3P-RANSAC (single CPU core) → `~20 s` sequentially at `K=10`, or **`~7 s`** with 10 parallel CPU PnP workers alongside GPU matching (`K=5` halves sequential latency to `~10 s`)
   - Full 3-dataset evaluation (`11,324` query-direction-setting runs x `K=10`) is sharded cleanly via `--shards N` and `rr match --shard i/N`.
