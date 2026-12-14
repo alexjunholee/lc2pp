@@ -1,0 +1,14 @@
+# S2 = S1 + VLADtm zero-shot rows on KITTI and VIVID ([Q15]); the query mean comes from rows that are never queries
+# (KITTI first-80 % block [Q27], VIVID training session at its single dt, Boreas map drive).
+extends: base.yaml
+run_id: new_s2_vladtm
+retrieval:
+  settings:
+    - {name: ZS-CLS, plugin: cls, datasets: [kitti360, vivid]}
+    - {name: LoRA, plugin: lora, readout: cls}
+    - name: ZS-VLADtm
+      plugin: vlad
+      datasets: [kitti360, vivid, boreas]
+      vlad: {tokens: with_registers, token_dtype: float16, mean: train_seq}
+    - {name: ZS-CLS-retr, plugin: cls, datasets: [boreas], match: false}
+    - {name: C2C, plugin: vlad, datasets: [boreas], directions: [c2c], match: false}

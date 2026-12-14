@@ -1,0 +1,19 @@
+# Boreas only, protocol new (Table V incl. the C row and the experiments.tex:668 CLS-vs-VLAD sentence). Extends base.yaml.
+# Map drive 2020-11-26-13-58: every LiDAR scan with a pose + nearest camera <= 50 ms; DB = every 5th map scan with
+# both poses (1,997), shared by every direction. Query drives: every 25th camera_poses.csv row that exists locally
+# (566/429/448/397), nearest scan <= 50 ms. GT: applanix ENU, T_w_rgb = camera_poses(t_cam),
+# T_w_dep = lidar_poses(t_scan) @ inv(T_camera_lidar); calibration asserted identical on every drive.
+# Open decisions that matter here (defaults in base.yaml):
+#   [Q18] boreas.lora_train   [Q19] boreas.lora_readout   [Q20] lora.epochs.boreas   [Q21] boreas.query_rule
+#   [Q22] boreas.c2c_descriptor   [Q11]-[Q17], [Q23], [Q24]; Table V uses +Verif. at s >= 0.20 (Q13)
+extends: base.yaml
+run_id: new_s1_boreas
+datasets: [boreas]
+boreas:
+  lora_train: map_whole                    # [Q18] alt: map_first20 | other_drive (applanix poses not downloaded)
+  lora_readout: cls                        # [Q19] alt: vlad
+  query_rule: {rule: route_uniform, n: 200}   # [Q21] alt: {rule: all_local}
+  c2c_descriptor: vladtm                   # [Q22] alt: cls
+  retrieval_population: queries            # alt: all_local
+lora:
+  epochs: {kitti360: 30, vivid: 30, boreas: 30}   # [Q20] alt: boreas 15

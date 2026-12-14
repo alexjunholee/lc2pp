@@ -1,0 +1,12 @@
+# Sequence transfer and matcher ablation on KITTI-360 0009 (2026-10-19; V-H1 and Fig. 10). The LoRA setting with the
+# main parameters, C->L. work/ablation/retrieve_with_adapter.py points the setting at another adapter (the 0000
+# adapter of the main run, or the 0002/0004/0005/0006 adapter); the adapter hash enters the setting id, so the tops
+# never collide with the main 0009 lists.
+extends: ../protocol_20261017.yaml
+run_id: abl_xfer_20261019
+datasets: [kitti360]
+kitti360:
+  seqs: ['0009']
+retrieval:
+  settings:
+    - {name: LoRA, plugin: lora, readout: cls, directions: [c2l]}

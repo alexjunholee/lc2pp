@@ -1,0 +1,10 @@
+# Fig. 11 depth filling radius (2026-10-19): the protocol with depth.fill_px = 10 for the matcher's depth image and
+# the lift depth of C->L pairs on KITTI-360 0000. The candidates come from the main run (work/eval/
+# protocol_20261017_s020); retrieval is not run under this config. Plans: work/ablation/make_fill_plans_20261019.py.
+extends: ../protocol_20261017.yaml
+run_id: abl_fill_r10_20261019
+datasets: [kitti360]
+kitti360:
+  seqs: ['0000']
+depth:
+  fill_px: 10

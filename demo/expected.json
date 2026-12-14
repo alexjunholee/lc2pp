@@ -1,0 +1,29 @@
+{
+  "query_id": 9750,
+  "source": "KITTI-360",
+  "database_size": 3,
+  "top_k": 2,
+  "seed": 0,
+  "retrieval": [
+    {"database_id": 9755},
+    {"database_id": 9750},
+    {"database_id": 3000}
+  ],
+  "candidates": [
+    {"database_id": 9755, "pnp_valid": true, "matches": 10000,
+     "depth_valid_matches": 6302, "inliers": 1950,
+     "verification_score": 0.29856474135195177},
+    {"database_id": 9750, "pnp_valid": true, "matches": 10000,
+     "depth_valid_matches": 6718, "inliers": 3126,
+     "verification_score": 0.45624337600476333}
+  ],
+  "selected_database_id": 9750,
+  "accepted": true,
+  "T_world_query": [
+    [0.5099926438584885, -0.11002047630451711, 0.8531138112662718, -2455.189074867248],
+    [-0.8598668852375863, -0.03847640334048622, 0.5090667367381371, -45.08711648633755],
+    [-0.02318271971122687, -0.993184544768587, -0.11422483364317905, 116.52753897170243],
+    [0.0, 0.0, 0.0, 1.0]
+  ],
+  "pose_error": {"translation_m": 0.23155964553357808, "rotation_deg": 0.6075445852900381}
+}

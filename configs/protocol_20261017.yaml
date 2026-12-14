@@ -1,0 +1,86 @@
+# Decided protocol of 2026-10-17 (docs/DECISIONS_20261017.md). The author delegated every open question except
+# Q25, Q26 and Q17, and asked to run everything as far as possible and review it topic by topic later; Q25/Q26/Q17
+# take the recommendation here, and the alternatives run as separate overlays (protocol_20261017_*.yaml).
+#
+# Extends new_s2_vladtm.yaml: both zero-shot descriptors (CLS and VLADtm) run on every dataset, so that Q15 can be
+# decided on training sequences and both rows exist for the report; LoRA-CLS everywhere.
+extends: new_s2_vladtm.yaml
+run_id: protocol_20261017
+
+kitti360:
+  camera: image_00_rect_rgb              # [Q34] colour for every sequence (one rectification, bit-exact with the official files)
+  vlad_train_mean: first80_block         # [Q27] v2: the database trajectory's non-query rows, as VIVID/Boreas take theirs
+
+vivid:
+  eval_seqs: [campus_val1, campus_day2, city_val1, city_val2]   # [Q1] the manuscript macros (\valOne \dayTwo \cityOne \cityTwo)
+  pose_clock: linear_fit                 # [Q8] city SLAM stamps drift ~83 ppm against the scan clock
+  # [Q5] GT v3 (work/gt_vivid_v3/GT_VIVID_V3.md): the camera clock measured from sensor content (tools/dt_diag.py; common slope
+  # 84.17 ppm, one offset per session, rigid convention = the raw scan the harness renders). Replaces 'line'.
+  dt_source: diag
+  # [Q8] GT v3: SLAM pose time from dt-diag (T_w_rgb = SLAM(clock(t_img - DT_slam)), T_w_dep = SLAM(clock(t_lidar
+  # + DT_rigid - DT_slam))); campus poses sit ~35 ms, city ~140 ms after the scan stamp
+  pose_time: diag
+  diag_file: configs/vivid_clocks.json
+  gt_time: image                         # [Q6]
+  camera_source:                         # [Q7] data/img (640x512, 30 Hz) everywhere; vpr_raw exists for 4 campus sessions only
+    match: {campus: img, city: img}
+    retrieval: {campus: img, city: img}
+    train: {campus: img, city: img}
+  retrieval_camera: undistorted          # [Q9] method.tex:7; the same image the matcher sees
+  db: 'cross:train'                      # [Q2] map = the adapter's session (campus_day1 / city_day1), as experiments.tex:47
+  # [Q2] GT v3: GPS-free cross-session GT per query row and database pass (tools/xsession_gt.py, gate G1-G7)
+  alignment_file: ./work/gt_vivid_v3/xsession_gt_v3.json
+  db_exclude_same_ts: false              # [Q3] moot under cross-session
+  queries: {rule: uniform_gt, n: 200, seed: 46}   # [Q4] drawn from the invariant pool & the gate-passing GT v3 rows
+
+boreas:
+  lora_train: map_whole                  # [Q18] adapter trained on the database (map) drive, as method.tex:75
+  lora_readout: cls                      # [Q19]
+  query_rule: {rule: route_uniform, n: 200}   # [Q21]
+  c2c_descriptor: vladtm                 # [Q22] follows the Q15 zero-shot descriptor
+
+depth:
+  variant: s1                            # [Q16]
+
+retrieval:
+  K_max: 10                              # [Q17] K = 50 runs in the sweep overlay protocol_20261017_k50.yaml
+  K_eval: [1, 5, 10]
+  baselines: reindex                     # [Q30]
+  # [Q15] decided 2026-10-18 on the free data by the criterion fixed before the run (work/analysis/
+  # decisions_q15_q25_q26.json): ZS-VLADtm, macro R@10@25m 34.9 % against 17.5 % for ZS-CLS (KITTI 37.7 / 16.2,
+  # VIVID 32.1 / 18.8). ZS-VLADtm is the matched zero-shot row on every dataset; ZS-CLS stays a retrieval-only row on
+  # KITTI and VIVID (the readout ablation). The list is new_s2_vladtm.yaml's with match: false on ZS-CLS, so every
+  # setting id, and every tops file, is unchanged.
+  settings:
+    - {name: ZS-CLS, plugin: cls, datasets: [kitti360, vivid], match: false}
+    - {name: LoRA, plugin: lora, readout: cls}
+    - name: ZS-VLADtm
+      plugin: vlad
+      datasets: [kitti360, vivid, boreas]
+      vlad: {tokens: with_registers, token_dtype: float16, mean: train_seq}
+    - {name: ZS-CLS-retr, plugin: cls, datasets: [boreas], match: false}
+    - {name: C2C, plugin: vlad, datasets: [boreas], directions: [c2c], match: false}
+
+lora:
+  epochs: {kitti360: 30, vivid: 30, boreas: 30}   # [Q20]
+  neg_rule: all_nonpos                   # [Q26] recommendation; A/B in protocol_20261017_neg50.yaml
+  revisit_negatives: keep                # [Q10]
+  positions: optical3d                   # [Q36]
+  # [Q25] v2: rule (a) 'last' starts as the main run (30 epochs, cosine to lr 0, final weights, every non-query row of
+  # the database trajectory); rule (b) 'val20' is protocol_20261017_ckptval.yaml. The VIVID free sessions decide.
+  ckpt: {kitti360: last, vivid: last, boreas: last}
+
+eval:
+  pnp_id: cap30                          # [Q14]
+  selection: argmax_eta                  # [Q11] PnP inlier count selects (Alg. 1); s accepts
+  fallback: rank1                        # [Q12]
+  acceptance:
+    rule: s                              # [Q13] v2: the manuscript's rule; the post-hoc search is evidence for an author topic only
+    # s_min stays at the manuscript's 0.20 (author 2026-10-19: "아예 고치지 말고 가안으로"). The free-data rule gives
+    # 0.28 (work/analysis/s_min_free.json); it is a draft evaluated separately (work/eval/protocol_20261017 = 0.28 draft).
+    s_min: 0.20
+  kf_centre: optical                     # [Q24]
+  verif_correct: keyframe                # [Q23] v2: both are reported (a second report with pose); the table is an author topic
+
+compute:
+  venue: colab                           # [Q28]

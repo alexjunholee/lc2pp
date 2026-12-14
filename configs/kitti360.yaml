@@ -1,0 +1,21 @@
+# KITTI-360 only, protocol new (Table II KITTI columns, Table III 0000/0009). Extends base.yaml.
+# Rows: sorted image_00/data_rect [::5] with a pose (2107/202/576/2650/606); queries frames[N_train:]
+# (422/41/116/530/122, both directions, every setting); DB = every row incl. the same-timestamp scan (settled).
+# GT: rectified image_00 frame, poses @ T_cam_pose @ inv(R_rect); L->C T_ab = inv(T_w_a) @ T_w_b (a = 2D side).
+# Open decisions that matter here (defaults in base.yaml):
+#   [Q11] eval.selection  [Q12] eval.fallback  [Q13] eval.acceptance  [Q14] eval.pnp_id  [Q15] retrieval.settings
+#   [Q16] depth.variant (acc5: L->C query side needs kiss_icp, which exists for 0000/0009 only, or the upper-bound
+#         label)  [Q17] retrieval.K_max  [Q23] eval.verif_correct  [Q24] eval.kf_centre  [Q25] lora.ckpt.kitti360
+#   [Q26] lora.neg_rule  [Q27] kitti360.vlad_train_mean (only with VLADtm on KITTI)  [Q34] 'RGB query' caption text
+extends: base.yaml
+run_id: new_s1_kitti360
+datasets: [kitti360]
+kitti360:
+  seqs: ['0000', '0003', '0007', '0009', '0010']
+  pose_frame: rectified
+  pose_source: poses_x_calib
+  queries: {rule: eval_block}
+  vlad_train_mean: first80_block   # [Q27] first80_block | lc2_train_seqs
+  acc_odometry: none               # kiss_icp with depth.variant acc5 + depth.acc_query_side odometry
+lora:
+  ckpt: {kitti360: last, vivid: best_val, boreas: last}   # [Q25] kitti360: last | inner_val (70/10 inside the 80 % block)

@@ -1,0 +1,208 @@
+# LC2++ rerun harness: protocol-new defaults for every field of lc2rerun/api.py RunConfig (2026-10-17).
+#
+# Every open author decision is a switch here, marked [Qnn] with its alternatives (api.OPEN_DECISIONS,
+# docs/RERUN_SPEC_v2.md section 21). The value written is what protocol 'new' runs until the author decides.
+# Legacy-only values (spec 16.2) are refused under protocol new by lc2rerun/config.py validate().
+#
+# Use:  python3 -m lc2rerun.cli <cmd> --config configs/base.yaml [overlay.yaml ...] [--set key=value ...]
+# Overlays: configs/{kitti360,vivid,boreas}.yaml (one dataset), new_s2_vladtm.yaml, new_s3_k50.yaml, new_acc5.yaml,
+#           hosts/{local,colab}.yaml; legacy profiles configs/old/*.yaml (protocol old:<profile>).
+# YAML traps: quote numeric names ('0000') and the words on/off/yes/no ('off'); the loader refuses them unquoted.
+# Settled (not switches): no GPS in VIVID evaluation (SLAM only); sampling/refill details are released as code, not
+# described in the paper; KITTI DB keeps the same-timestamp frame; the 30 m cut is undescribed and one value per run.
+
+run_id: new_s1_base               # unique per evaluation; outputs under {work}/eval/{run_id} are written once
+protocol: new                     # new | old:<profile> (configs/old/<profile>.yaml)
+notes: ''
+
+roots:
+  work: ./work
+  store: null                     # default {work}/store (NVMe); QVO4TB is a QLC SSD that also serves raw data
+  kitti: /path/to/KITTI-360
+  kitti_rect_rgb: /path/to/KITTI-360-rect-rgb   # colour rectified image_00 (kitti360.camera image_00_rect_rgb)
+  vivid: /path/to/vivid/data
+  vivid_vpr: /path/to/vivid/vpr/driving
+  vivid_calib: /path/to/vivid/calibration/rgblidar.yaml
+  boreas: /path/to/boreas
+  minima: /path/to/MINIMA
+  lc2pp: .                    # read-only: legacy code, results, checkpoints
+  experiments: ./experiments        # read-only: Boreas legacy code and results
+  pilot: ./pilot     # read-only
+  manuscript: ./manuscript   # read-only (tools/facts-accepted.txt parse)
+  hf_model: facebook/dinov3-vitb16-pretrain-lvd1689m
+
+datasets: [kitti360, vivid, boreas]
+
+kitti360:
+  seqs: ['0000', '0003', '0007', '0009', '0010']
+  subsample: 5
+  train_frac: 0.8                 # N_train = int(0.8 N); queries = frames[N_train:] (422/41/116/530/122)
+  pose_frame: rectified           # legacy: unrectified (old scripts, ~0.45 deg off)
+  pose_source: poses_x_calib      # poses_x_calib | cam0_to_world (gate G-K1 asserts they agree)
+  queries: {rule: eval_block}
+  camera: image_00_rect           # [Q34] data_rect as on disk (grey for 0000/0002/0003/0005/0006/0009, colour for 0004/0007/0010) | image_00_rect_rgb (colour for all)
+  vlad_train_mean: first80_block  # [Q27] first80_block | lc2_train_seqs (0002/0004/0005/0006); only if VLADtm runs on KITTI
+  acc_odometry: none              # none | kiss_icp (KITTI 0000/0009 only; acc5 L->C query side, Q16)
+
+vivid:
+  eval_seqs: [campus_val1, campus_day2, city_day2]    # [Q1] alt: + city_val1, city_val2 after DT calibration (Q5);
+                                                      #      city_day1 is legacy-only (the city adapter trains on it)
+  train_seq: {campus: campus_day1, city: city_day1}
+  subsample: 5
+  frame_pose: interp              # legacy: nearest_0p5
+  max_gap_s: 1.0
+  scan_match_s: 0.5
+  pose_clock: const_pose0_minus_range0   # [Q8] alt: linear_fit (removes the ~83 ppm city drift); legacy: camera_dt
+  dt_source: eval                 # [Q5] eval | march (pilot training DTs) | fitted (dt-diag; disclose if fitted on eval seqs)
+  dt_fitted_file: null            # needed with dt_source fitted: {seq: dt} JSON for every sequence used
+  dt_offset:                      # eval DT_OFFSETS (camera_ts = lidar_ts + dt); city_val1/val2 have none
+    campus_day1: 1621837330.871562
+    campus_day2: 1621837331.084855
+    campus_val1: 1621837331.945752
+    campus_val2: 1621837332.347116
+    city_day1: 1621837331.171401
+    city_day2: 1621837331.533491
+  dt_march: {campus_day1: 1621837330.818392, city_day1: 1621837331.226665}
+  gt_time: image                  # [Q6] image (RGB pose at t_img - dt + c) | lidar (pilot)
+  camera_source:                  # [Q7] per purpose; keys are environments or sequence names; vpr_raw | img
+    match: {campus: vpr_raw, city: img}
+    retrieval: {campus: vpr_raw, city: img}
+    train: {campus: vpr_raw, city: img}
+  retrieval_camera: distorted     # [Q9] distorted (as run) | undistorted (method.tex:7)
+  db: within                      # [Q2] within | 'cross:<session>' (needs alignment_file; refused until a no-GPS one exists)
+  alignment_file: null
+  db_exclude_same_ts: false       # [Q3] false (as settled for KITTI) | true; the same-ts fraction is reported either way
+  queries: {rule: uniform_gt, n: 200, seed: 46}   # [Q4] alt: {rule: viable_fixed, n: 200, seed: 46, ref_setting: <tops>, radius_m: 25}
+  query_pool: invariant           # uniform_gt pool: rows eligible under every Q5-Q8 alternative (a variant only drops
+                                  # rows, counted in the query meta); legacy: protocol (the pilot's own GT rows)
+  query_freeze: check             # check: refuse a draw that differs from {work}/queries/vivid/frozen (rr frames
+                                  # writes it); refreeze: rewrite it (explicit override)
+
+boreas:
+  map: boreas-2020-11-26-13-58
+  queries: {winter: boreas-2021-01-26-11-22, spring: boreas-2021-04-29-15-55,
+            summer: boreas-2021-08-05-13-34, fall: boreas-2021-11-02-11-16}
+  db_lidar_stride: 5              # every 5th map scan with both poses: 1,997 DB rows, all directions
+  cam_match_us: 50000
+  render_scale: 0.4               # 2448x2048 -> 979x819, K = P_camera * 0.4
+  lora_train: map_whole           # [Q18] map_whole | map_first20 (DB = remaining 80 %) | other_drive (poses not downloaded)
+  other_drive: boreas-2021-01-26-10-59
+  lora_readout: cls               # [Q19] cls | vlad (as Table V was run)
+  query_rule: {rule: route_uniform, n: 200}   # [Q21] route_uniform | all_local; legacy: step_subset
+  c2c_descriptor: vladtm          # [Q22] vladtm | cls (Table V C row)
+  retrieval_population: queries   # queries | all_local; legacy: full_cached
+
+depth:
+  variant: s1                     # [Q16] s1 (single observation-time scan) | acc5 (see configs/new_acc5.yaml)
+  fill_px: 15
+  r_min: 0.5
+  r_max: 80.0
+  acc_half_window: 2
+  acc_query_side: gt_upper_bound  # acc5 only: gt_upper_bound (outputs labelled upper_bound) | odometry (KITTI 0000/0009)
+  acc_deskew: false
+
+retrieval:
+  backbone: dinov3_vitb16         # legacy: dinov2_vitb14 (Boreas feature_cache)
+  K_max: 10                       # [Q17] 10 | 20 | 50 (configs/new_s3_k50.yaml)
+  K_eval: [1, 5, 10]
+  resize: {rgb: bicubic, depth: bilinear}
+  baselines: reindex              # [Q30] reindex | 'off' (quote it)
+  settings:                       # [Q15] S1 below; S2 adds VLADtm on KITTI/VIVID (configs/new_s2_vladtm.yaml)
+    - {name: ZS-CLS, plugin: cls, datasets: [kitti360, vivid]}
+    - {name: LoRA, plugin: lora, readout: cls}
+    - name: ZS-VLADtm
+      plugin: vlad
+      datasets: [boreas]
+      vlad: {tokens: with_registers, token_dtype: float16, n_words: 64, max_tokens: 100000, seed: 42,
+             intra_norm: true, mean: train_seq, mean_stage: after_aggregation, vocab: db_modality}
+    - {name: ZS-CLS-retr, plugin: cls, datasets: [boreas], match: false}           # experiments.tex:668 sentence
+    - {name: C2C, plugin: vlad, datasets: [boreas], directions: [c2c], match: false} # Table V C row (Q22)
+    # Baseline rows (Q30), retrieval-only through a checked alignment; files/align must be filled in first, e.g.
+    # - name: LIP-Loc
+    #   plugin: external
+    #   datasets: [vivid]
+    #   match: false
+    #   external: {files: {campus_val1: {rgb: <cam.npy>, depth: <lid.npy>}}, align: 'stride:5',
+    #              n_full: {campus_val1: 4381}, train_seqs: []}
+
+lora:
+  rank: 64
+  alpha: 128
+  dropout: 0.05
+  modules: [q_proj, k_proj, v_proj, o_proj]
+  epochs: {kitti360: 30, vivid: 30, boreas: 30}     # [Q20] 30 everywhere | Boreas 15 (as run)
+  batch: 32
+  lr: 3.0e-4
+  wd: 0.01
+  warmup: 2
+  clip: 1.0
+  lambda_nce: 1.0
+  lambda_dist: 0.3
+  tau: 0.07
+  pos_m: 10.0
+  neg_m: 50.0
+  neg_rule: all_nonpos            # [Q26] all_nonpos (as coded) | beyond_50m (retrain every adapter)
+  revisit_negatives: keep         # [Q10] keep | mask_dt60
+  positions: optical3d            # [Q36] optical3d; legacy: lidar2d
+  ckpt: {kitti360: last, vivid: best_val, boreas: last}   # [Q25] KITTI last | inner_val; legacy: best_on_eval
+  inner_val: [0.7, 0.8]
+  val_frac: 0.2
+  max_pairs: null
+  fill_px: null                   # null = depth.fill_px; legacy: 10 (r80 trainer)
+  seed: 0
+
+matching:
+  matcher: minima_roma_large
+  order: a_first                  # legacy: query_first (Boreas)
+  seed_per_pair: true             # legacy: false (unseeded RoMa sampling, as the old runs)
+  pnp_at_match: [cap30]           # other presets on CPU: rr pnp-variants --presets capnone
+  min_matches_skip: 0             # legacy: 10 (Boreas)
+  store_raw: true
+
+eval:
+  pnp_id: cap30                   # [Q14] cap30 | capnone, one value for every row
+  selection: argmax_s             # [Q11] argmax_s (s, eta) | argmax_eta (eta, s); legacy: argmax_rho, argmax_s_strict
+  fallback: rank1                 # [Q12] rank1 | none
+  acceptance:
+    rule: s                       # [Q13] s | plaus | consensus | both; legacy: rho
+    s_min: 0.20
+    rho_min: null
+    tau: null                     # plaus/consensus/both: from nested leave-one-environment-out before --final
+    bounds_file: null             # [Q37] optional plausibility bounds JSON
+    consensus_m: 3.0
+    consensus_deg: 10.0
+  kf_centre: optical              # [Q24] optical; legacy: imu, sensor, gps2d, lidar3d, lidar2d
+  kf_m: [5.0, 25.0]
+  pose_ok: [5.0, 10.0]            # (rte_m, rre_deg); legacy: [5.0, null]
+  table3_smin: [0.0, 0.1, 0.2, 0.3, 0.4]
+  table3_directions: [c2l]
+  table3_nv: selected_pnp_ok      # legacy: own_gt, all_queries
+  table3_correct: pose            # rte < pose_ok[0] and rre < pose_ok[1]; legacy: keyframe (kf(selected) < pose_ok[0])
+  verif_correct: keyframe         # [Q23] keyframe | pose
+  retr_criterion: keyframe        # legacy: glob
+  pnp_criterion: keyframe         # legacy: rte_only
+  rte_missing: error              # legacy: count_correct, drop
+  f1_from_rounded: false          # legacy: true
+  l2c_gt: correct                 # legacy: inverted
+  revisit_dt_s: 60.0
+  success_levels: [[0.25, 2.0], [0.5, 5.0], [5.0, 10.0]]
+
+compute:
+  venue: colab                    # [Q28] colab | colab+local | local
+  device: cuda
+  gpu_frac: null
+  shards: 3
+  matcher_procs: 1
+  pnp_workers: null               # null = max(1, cpu_count // matcher_procs - 1)
+  pool_context: spawn
+  flush_every: 100
+  max_attempts: 3
+  max_consecutive_failures: 20
+  nice: 10
+
+gates:
+  before_match: [G, F, GR, R0, R2]  # 2026-10-17: P (pilot import) unused, R1 covered by tests, R3 optional (old protocol)
+  before_final: []
+  # Under protocol new the validator requires both lists to contain these defaults; allow_ungated is legal only
+  # under old:pilot* (legacy matching is never gated and writes to {store}/_legacy/<profile>, never to this store)
+  allow_ungated: false

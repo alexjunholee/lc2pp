@@ -1,0 +1,29 @@
+# Host-specific paths and compute settings template.
+# Copy this file to configs/hosts/local.yaml and edit paths for your machine.
+# Usage:
+#   python3 -m lc2rerun.cli <cmd> --config configs/protocol_20261017.yaml configs/hosts/local.yaml
+#
+# Note: configs/hosts/local.yaml is gitignored so local paths stay out of version control.
+
+roots:
+  work: ./work
+  # KITTI-360 (https://www.cvlibs.net/datasets/kitti-360/)
+  kitti: /path/to/KITTI-360
+  kitti_rect_rgb: /path/to/KITTI-360-rect-rgb
+  # VIVID++ (https://vision.kaist.ac.kr/vivid/)
+  vivid: /path/to/vivid/data
+  vivid_vpr: /path/to/vivid/vpr/driving
+  vivid_calib: /path/to/vivid/calibration/driving_results/rgblidar.yaml
+  # Boreas (https://www.boreas.utias.utoronto.ca/)
+  boreas: /path/to/boreas
+  # Upstream MINIMA checkout (https://github.com/LSXI7/MINIMA) containing MINIMA-RoMa weights
+  minima: /path/to/MINIMA
+  # Hugging Face model ID or local path for DINOv3 ViT-B/16 (requires Meta access approval)
+  hf_model: facebook/dinov3-vitb16-pretrain-lvd1689m
+
+compute:
+  venue: local
+  device: cuda
+  nice: 0
+  matcher_procs: 1
+  pnp_workers: 6

@@ -1,0 +1,12 @@
+# Few-shot LoRA sweep on KITTI-360 0000 (2026-10-19; Fig. 12): the protocol's adapter recipe with lora.max_pairs = 500
+# (uniform subset of the training rows, RandomState(lora.seed), lora_train.cap_rows). Retrieval only, C->L.
+extends: ../protocol_20261017.yaml
+run_id: abl_fs500_20261019
+datasets: [kitti360]
+kitti360:
+  seqs: ['0000']
+lora:
+  max_pairs: 500
+retrieval:
+  settings:
+    - {name: LoRA, plugin: lora, readout: cls, directions: [c2l], match: false}

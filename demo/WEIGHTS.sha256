@@ -1,0 +1,3 @@
+73cec8be7427c8655ceced13ce62f6e20a1fa90d1b4d4a550df17a1144081a7c  weights/dinov3_vitb16.pth
+17f3923bd780e8f1450792706e0643f70c8864ad11bf5fd4f2b54714bac23538  weights/minima_roma.pth
+d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428  weights/dinov2_vitl14.pth

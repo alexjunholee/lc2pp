@@ -1,0 +1,222 @@
+{
+  "format": 2,
+  "scope": "one real C-to-L query, three map entries",
+  "package_kind": "lightweight public demonstration payload",
+  "network_during_inference": false,
+  "network_required_for_setup": true,
+  "weights_included": false,
+  "manifest_self_excluded": true,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 56,
+      "sha256": "f658aaa1d29009bdc4931bfe4e8c3e69efd6636267022dadfdbd2e5a43bd3f27"
+    },
+    {
+      "path": "demo.py",
+      "bytes": 17200,
+      "sha256": "10e8bcd11fd5e0bdd822629148d236d6f4eb3675bda9d066f65005248f1ecd5d"
+    },
+    {
+      "path": "expected.json",
+      "bytes": 1009,
+      "sha256": "a26dda15892fe4e923c2755785b02086a2ea50e4c58cf3531537dd5beee0eaf3"
+    },
+    {
+      "path": "licenses/DINOv2-LICENSE.txt",
+      "bytes": 11359,
+      "sha256": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+    },
+    {
+      "path": "licenses/DINOv3-LICENSE.md",
+      "bytes": 7503,
+      "sha256": "25d122eb8f5b880fd23c736fb6ea8018ee45c12237e00b8a86d14c653904999e"
+    },
+    {
+      "path": "licenses/KITTI360-CC-BY-NC-SA-3.0.txt",
+      "bytes": 22306,
+      "sha256": "8812f83442fd0eca14eb0208988e190fdcbfebec58fa5459d3218edfdfdc5a32"
+    },
+    {
+      "path": "licenses/MINIMA-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "licenses/RoMa-LICENSE.txt",
+      "bytes": 1070,
+      "sha256": "6f02ad61c3fd4509343d619b55501354bcebfd67ad5460c853d02c7ab46ff4bd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5591,
+      "sha256": "0ed00d7b1926b1236c9b2498330cf22d64d19ce155cc5528e368a2eb588f2e8d"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 145,
+      "sha256": "53dfe77d16664c118fd8252678c6c08663a4630fceef721085a2332a5298a625"
+    },
+    {
+      "path": "sample/metadata.json",
+      "bytes": 4150,
+      "sha256": "16294265039f9245cb6df4e38d34272f08a35d3793a8ab4546ed00ed3a0eadbc"
+    },
+    {
+      "path": "sample/query.png",
+      "bytes": 263465,
+      "sha256": "48b8312a865a4fd3f40508db65c8e7ff9cb9cfbcdc1f0ec0445e1401fe1c3337"
+    },
+    {
+      "path": "sample/scene.npz",
+      "bytes": 533124,
+      "sha256": "a19ee8376eb41caf14bea4fa928ab0096de57e2942baa24a08224e1f2979f391"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 7853,
+      "sha256": "cc2d404e2c2fafbd1f65946e0afee1e88fa1ff474bace2c07c74f7ff0847b859"
+    },
+    {
+      "path": "vendor/romatch/__init__.py",
+      "bytes": 191,
+      "sha256": "6c02c6a719caa08da5a3c0797774bf3aa1c3d6f78c2ca503cb74c655aa711f3b"
+    },
+    {
+      "path": "vendor/romatch/models/__init__.py",
+      "bytes": 70,
+      "sha256": "0641a484dd03c6fd4b99fff0e92360aa8492cad8c5510727b69f2fbdfc66b226"
+    },
+    {
+      "path": "vendor/romatch/models/encoders.py",
+      "bytes": 4725,
+      "sha256": "78b3139a3429f3a9ba1534100b7e8ddec6246ecc6ca67df609fcb142613b110e"
+    },
+    {
+      "path": "vendor/romatch/models/matcher.py",
+      "bytes": 32365,
+      "sha256": "23b7dad45daa3a87019e2aa1cdfabdd52433ec88ccd77478b120a5d29d2ed41b"
+    },
+    {
+      "path": "vendor/romatch/models/model_zoo/__init__.py",
+      "bytes": 3578,
+      "sha256": "9823c3745d2d91a39f3f8c510769e23dc784c2a629d42c79a97a7fbbf522d489"
+    },
+    {
+      "path": "vendor/romatch/models/model_zoo/roma_models.py",
+      "bytes": 6167,
+      "sha256": "cfbbb6a783de933beafe712c08bca33988bf963db3d1178f18fe92ce81caf05a"
+    },
+    {
+      "path": "vendor/romatch/models/tiny.py",
+      "bytes": 13279,
+      "sha256": "068a111a23bd84bdfa3a40252c1c4684bcca4158243b62d34c97b299d8130af6"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/__init__.py",
+      "bytes": 2188,
+      "sha256": "e5c20e82ef55281e6d7dcf0269ed403ae25ef882b2c807a1da133caa5da14508"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/dinov2.py",
+      "bytes": 12644,
+      "sha256": "0b835699807843d883167dd44723150bcbe08973ecb1f2a9d9817a1d962883ed"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/__init__.py",
+      "bytes": 414,
+      "sha256": "6dbf9db5fd20e694d01c7c6f4bb2709890b65d17d03f666df0fddc1c77a7af28"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/attention.py",
+      "bytes": 2336,
+      "sha256": "068dae1b4dcd9d8753cd94f798fd09fd49cd872da2c33b5efece28c15f5cdbbb"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/block.py",
+      "bytes": 9334,
+      "sha256": "d00e51ef630494ca141357c7acbd57c35e4dd6fd9e0a9e3ed52d0191363d4af4"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/dino_head.py",
+      "bytes": 2010,
+      "sha256": "1a8dfb966458a85ba4807604a0842ed22e3ee69e0c20cebcdac99559cbd838a0"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/drop_path.py",
+      "bytes": 1160,
+      "sha256": "949100aac4d9c19c9d65319dbd362886c5d46a72d7586ba4fd500e9f1d51570c"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/layer_scale.py",
+      "bytes": 823,
+      "sha256": "356817b5d1390737128cbcc03a5333fd3060b73beae478772282ccb851d0ef85"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/mlp.py",
+      "bytes": 1272,
+      "sha256": "c18c5b3f021408597a473bb710070ec3fb3b39f5a2e42e88ae83ced425a608b5"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/patch_embed.py",
+      "bytes": 2832,
+      "sha256": "b3f82e19926c9cfb63f10136aca5e8a723bde1ad62dae1d04f90d405f9439baf"
+    },
+    {
+      "path": "vendor/romatch/models/transformer/layers/swiglu_ffn.py",
+      "bytes": 1859,
+      "sha256": "df81d9901240214edc1831ce1b77558dcd6227b29a2f000fc5f546df55d2d09a"
+    },
+    {
+      "path": "vendor/romatch/utils/__init__.py",
+      "bytes": 353,
+      "sha256": "503f77ab2b761e3c2e3e20d16db47557cadfb8bf303add0b2435f766cfcb096b"
+    },
+    {
+      "path": "vendor/romatch/utils/kde.py",
+      "bytes": 404,
+      "sha256": "d904f813141c42d2a123f21bfcb85bee03d34ef2a3c9d07fe7667b828cce1a6f"
+    },
+    {
+      "path": "vendor/romatch/utils/local_correlation.py",
+      "bytes": 1934,
+      "sha256": "0a6473d67aa4881e84b094c75fe049271097542bb96d8898b40f8dea3f94f1c0"
+    },
+    {
+      "path": "vendor/romatch/utils/transforms.py",
+      "bytes": 4548,
+      "sha256": "14bb142c7806b556fb2ee529161fafa2b99b1b9c9ae9db5955ce05521525678d"
+    },
+    {
+      "path": "vendor/romatch/utils/utils.py",
+      "bytes": 21576,
+      "sha256": "0fe6c1412a62adeed25090faf3310defe5486f9c741af2b006adcf2e9eb1918d"
+    },
+    {
+      "path": "WEIGHTS.sha256",
+      "bytes": 274,
+      "sha256": "37ce3f554c6131b7ed48b8802d05cae547f85cf5f765352cd564fe10ec2a7d8f"
+    }
+  ],
+  "weights_required_external": [
+    {
+      "path": "weights/dinov3_vitb16.pth",
+      "bytes": 342860279,
+      "sha256": "73cec8be7427c8655ceced13ce62f6e20a1fa90d1b4d4a550df17a1144081a7c",
+      "official_source": "https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/"
+    },
+    {
+      "path": "weights/minima_roma.pth",
+      "bytes": 445638463,
+      "sha256": "17f3923bd780e8f1450792706e0643f70c8864ad11bf5fd4f2b54714bac23538",
+      "official_source": "https://github.com/LSXI7/storage/releases/download/MINIMA/minima_roma.pth"
+    },
+    {
+      "path": "weights/dinov2_vitl14.pth",
+      "bytes": 1217586395,
+      "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+      "official_source": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth"
+    }
+  ],
+  "external_weights_total_bytes": 2006085137
+}

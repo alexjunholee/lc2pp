@@ -1,0 +1,8 @@
+# Colab A100-40GB, 12 vCPU compute overlay.
+compute:
+  venue: colab
+  device: cuda
+  nice: 0
+  matcher_procs: 1
+  pnp_workers: 10
+  gpu_frac: null

@@ -1,0 +1,19 @@
+# Python & build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+tests/.tmp_*
+dist/
+build/
+.venv/
+
+# Local runtime caches, checkpoints, and outputs
+work/
+weights/
+demo/weights/
+demo/output.json
+configs/hosts/local.yaml
+*.log
+*.tmp
+.DS_Store

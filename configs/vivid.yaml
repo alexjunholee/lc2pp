@@ -1,0 +1,27 @@
+# VIVID only, protocol new (Table II VIVID columns, Table III VIVID columns). Extends base.yaml.
+# Rows: every 5th range_timelists entry, all kept as rows; DB and queries use rows with both GT poses (interpolated
+# SLAM, gap <= 1 s) and a scan; GPS is not used anywhere (settled: SLAM only).
+# Open decisions that matter here (defaults in base.yaml):
+#   [Q1] vivid.eval_seqs   [Q2] vivid.db / alignment_file   [Q3] vivid.db_exclude_same_ts   [Q4] vivid.queries
+#   [Q5] vivid.dt_source / dt_fitted_file   [Q6] vivid.gt_time   [Q7] vivid.camera_source   [Q8] vivid.pose_clock
+#   [Q9] vivid.retrieval_camera   [Q10] lora.revisit_negatives (city SLAM has no loop closure)
+#   [Q11]-[Q17], [Q23], [Q24] as for KITTI; [Q37] bounds file only if acceptance is plaus/both
+extends: base.yaml
+run_id: new_s1_vivid
+datasets: [vivid]
+vivid:
+  eval_seqs: [campus_val1, campus_day2, city_day2]   # [Q1] alt: [campus_val1, campus_day2, city_val1, city_val2]
+                                                     #      (needs dt_source: fitted with a file for city_val1/val2)
+  pose_clock: const_pose0_minus_range0               # [Q8] alt: linear_fit
+  dt_source: eval                                    # [Q5] alt: march | fitted
+  gt_time: image                                     # [Q6] alt: lidar
+  camera_source:                                     # [Q7] alt: campus img for some or all purposes
+    match: {campus: vpr_raw, city: img}
+    retrieval: {campus: vpr_raw, city: img}
+    train: {campus: vpr_raw, city: img}
+  retrieval_camera: distorted                        # [Q9] alt: undistorted
+  db: within                                         # [Q2] alt: 'cross:train' + alignment_file
+  db_exclude_same_ts: false                          # [Q3] alt: true
+  queries: {rule: uniform_gt, n: 200, seed: 46}      # [Q4] alt: viable_fixed (SLAM 25 m, one fixed reference retrieval)
+lora:
+  revisit_negatives: keep                            # [Q10] alt: mask_dt60

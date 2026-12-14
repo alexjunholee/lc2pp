@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "purpose": "One-query end-to-end demonstration with a three-frame database; not reproduction of paper benchmark metrics.",
+  "source": "KITTI-360",
+  "source_details": {
+    "dataset": "KITTI-360",
+    "url": "https://www.cvlibs.net/datasets/kitti-360/",
+    "sequence": "2013_05_28_drive_0009_sync",
+    "camera": "image_00",
+    "camera_source_path": "data_2d_raw/2013_05_28_drive_0009_sync/image_00/data_rect/0000009750.png",
+    "lidar_source_paths": [
+      "data_3d_raw/2013_05_28_drive_0009_sync/velodyne_points/data/0000009750.bin",
+      "data_3d_raw/2013_05_28_drive_0009_sync/velodyne_points/data/0000009755.bin",
+      "data_3d_raw/2013_05_28_drive_0009_sync/velodyne_points/data/0000003000.bin"
+    ]
+  },
+  "query_id": 9750,
+  "database_ids": [
+    9750,
+    9755,
+    3000
+  ],
+  "database_roles": [
+    "same-timestamp positive",
+    "nearby frame",
+    "distant distractor"
+  ],
+  "camera_storage_mode": "L",
+  "camera_image": {
+    "file": "query.png",
+    "source_copy": "byte-for-byte original rectified camera image",
+    "stored_mode": "L",
+    "model_input_conversion": "PIL convert('RGB') repeats the stored grayscale channel; this does not recover color.",
+    "width": 1408,
+    "height": 376
+  },
+  "rendering_mode": "single_scan_from_metric_depth",
+  "rendering": {
+    "mode": "single_scan_from_metric_depth",
+    "scan_count_per_database_frame": 1,
+    "attributes_used": [
+      "x",
+      "y",
+      "z"
+    ],
+    "intensity_exported": false,
+    "registration": "none: each database projection uses its own single raw scan",
+    "projection": "P_rect_00 @ R_rect_00 @ inverse(T_camera_to_velodyne)",
+    "camera_frame": "rectified image_00 optical camera frame",
+    "metric_depth_quantity": "positive camera-frame z in meters; zero denotes invalid depth",
+    "source_radial_range_m": [
+      0.5,
+      80.0
+    ],
+    "source_radial_range_bounds": "strict",
+    "front_camera_z_min_m": 0.1,
+    "pixel_indexing": "truncate projected coordinates to int32, then image-bound check",
+    "visibility": "nearest z at each projected pixel",
+    "nearest_neighbor_fill_radius_px": 15,
+    "raw_projected_valid_pixel_counts": [
+      27312,
+      27598,
+      26908
+    ],
+    "filled_valid_pixel_counts": [
+      339901,
+      329887,
+      336221
+    ],
+    "retrieval_transform": "full-resolution metric depth -> inverse depth on finite depth>0.1 m (invalid pixels remain zero) -> divide by max(valid inverse-depth percentile 99,0.000001) and clip to [0,1] -> uint8 grayscale -> RGB channel replication -> PIL bilinear resize to 224x224",
+    "retrieval_depth_array": "omitted intentionally: the demo applies disparity normalization before resizing the full-resolution metric_depth array",
+    "paper_retrieval_protocol_match": false,
+    "paper_protocol_difference": "The manuscript describes five-scan KISS-ICP-registered retrieval rendering. No prepared matching retrieval cache was identified for these frames; this fixture instead uses the local single-scan evaluation projection and does not use GT registration or synthetic geometry.",
+    "implementation_reference": "eval_pnp_rerank_0009_within.py:load_calibration,velodyne_to_depth,to_disparity_pil"
+  },
+  "poses": {
+    "source": "KITTI-360 data_poses poses.txt plus camera-to-pose calibration and inverse rectification",
+    "convention": "T_world_query and T_world_database map rectified optical camera coordinates to the dataset world frame",
+    "composition": "T_world_pose @ T_camera_to_pose @ inverse(R_rect_00)",
+    "ground_truth_usage": "Database ground-truth poses provide map-frame anchoring; the query ground-truth pose is used only for pose-error reporting. Neither is used for rendering, retrieval, matching, PnP or scan registration.",
+    "database_translation_distance_from_query_m": [
+      0.0,
+      3.81149866850177,
+      446.09207988075525
+    ]
+  },
+  "saved_correspondences_included": false,
+  "scope_note": "The database intentionally includes the query timestamp and one nearby frame. Retrieval rank and pose success on these three frames are illustrative, not full-database evaluation statistics."
+}

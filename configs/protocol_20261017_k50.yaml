@@ -1,0 +1,12 @@
+# [Q17] K sweep point K = 50 on KITTI 0000, LoRA, C->L (the manuscript's K-sweep row), on top of the decided
+# protocol. K <= K_max are prefixes, so K = 1/5/10/20 come from the same candidate lists (16,880 pairs beyond K = 10).
+extends: protocol_20261017.yaml
+run_id: protocol_20261017_k50
+datasets: [kitti360]
+kitti360:
+  seqs: ['0000']
+retrieval:
+  K_max: 50
+  K_eval: [1, 5, 10, 20, 50]
+  settings:
+    - {name: LoRA, plugin: lora, readout: cls, directions: [c2l]}

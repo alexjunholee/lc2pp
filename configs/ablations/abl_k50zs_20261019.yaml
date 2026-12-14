@@ -1,0 +1,16 @@
+# Zero-shot K = 50 sweep on all 422 KITTI-360 0000 C->L queries (2026-10-19; replaces the 27-query sweep of V-H5).
+# The ZS-VLADtm setting with the main run's parameters (same setting id), K_max 50, C->L only.
+extends: ../protocol_20261017.yaml
+run_id: abl_k50zs_20261019
+datasets: [kitti360]
+kitti360:
+  seqs: ['0000']
+retrieval:
+  K_max: 50
+  K_eval: [1, 5, 10, 20, 50]
+  settings:
+    - name: ZS-VLADtm
+      plugin: vlad
+      datasets: [kitti360, vivid, boreas]
+      vlad: {tokens: with_registers, token_dtype: float16, mean: train_seq}
+      directions: [c2l]
