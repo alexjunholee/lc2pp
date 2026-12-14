@@ -162,7 +162,7 @@ Hosted in [GitHub Release `v1.0.0`](https://github.com/alexjunholee/lc2pp/releas
 |---|---|---:|---|
 | [`lc2pp-lora-adapters-v1.0.tar.gz`](https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp-lora-adapters-v1.0.tar.gz) | 8 PEFT LoRA adapters (`r=64, α=128`, 18.9 MB each): KITTI-360 `0000/0003/0007/0009/0010`, VIVID++ `campus_day1/city_day1`, Boreas `2020-11-26-13-58` | 134 MB | `45980774382b...` |
 | [`lc2pp-vivid-gt-v3.tar.gz`](https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp-vivid-gt-v3.tar.gz) | GPS-free VIVID++ cross-session GT (`xsession_gt_v3.json`) & camera–LiDAR clock fit (`clocks.json`) | 3.5 MB | `102dbb5b5e27...` |
-| [`lc2pp_demo_video.mp4`](https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp_demo_video.mp4) | 1600×900 24 fps real-trajectory showcase (KITTI-360, VIVID++ L→C, Boreas Spring & Winter) | 10.9 MB | `bff3b27da090...` |
+| [`lc2pp_demo_video.mp4`](https://github.com/alexjunholee/lc2pp/releases/download/v1.0.0/lc2pp_demo_video.mp4) | 1600×900 24 fps real-trajectory showcase (KITTI-360, VIVID++ L→C, Boreas Spring & Winter) | 11.2 MB | `cfde7f7686aa...` |
 
 > **Base weights:** LoRA adapters contain only first-party low-rank deltas. Upstream [DINOv3 ViT-B/16](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/) and [MINIMA-RoMa](https://github.com/LSXI7/MINIMA) weights must be obtained under their respective licenses.
 
